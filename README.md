@@ -1,8 +1,8 @@
-# Chest X-Ray Pneumonia Classifier — Web App
+# Chest X-Ray Pneumonia Classifier: Web App
 
 A deployed inference service for the [pneumonia classifier](https://github.com/Mubydeji/pneumonia-classifier)
 trained in a companion notebook. FastAPI backend, static HTML/CSS/JS frontend,
-containerized and deployed to Google Cloud Run. Model weights are hosted on
+containerized and deployed to Render. Model weights are hosted on
 Hugging Face Hub and downloaded at container startup, rather than bundled
 into the Docker image or committed to this repo.
 
