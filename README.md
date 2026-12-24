@@ -1,34 +1,16 @@
-# Chest X-Ray Pneumonia Classifier: Web App
+# Pneumonia X-ray web app
 
-A deployed inference service for the [pneumonia classifier](https://github.com/Mubydeji/pneumonia-classifier)
-trained in a companion notebook. FastAPI backend, static HTML/CSS/JS frontend,
-containerized and deployed to Render. Model weights are hosted on
-Hugging Face Hub and downloaded at container startup, rather than bundled
-into the Docker image or committed to this repo.
+Upload a chest X-ray and the app gives the chance of pneumonia. It uses the model from [pneumonia-classifier](https://github.com/Mubydeji/pneumonia-classifier). It is a learning project, not a medical tool.
 
-**Live demo:** [pneumonia-classifier-app.onrender.com](https://pneumonia-classifier-app.onrender.com)
+**Try it:** [pneumonia-classifier-app.onrender.com](https://pneumonia-classifier-app.onrender.com)
 
-## Architecture
+The free hosting sleeps after 15 minutes without use. The next visit can take 30 to 60 seconds while it wakes and downloads the model (214 MB).
 
-```
-Browser (static frontend)
-        │  POST /predict (image file)
-        ▼
-FastAPI app (Render, Docker web service)
-        │  downloads weights from Hugging Face Hub at startup
-        ▼
-ResNet-50 (CPU inference)
-        │
-        ▼
-{ probability, threshold, label }
-```
+## How it works
 
-**Note on the free tier:** this is deployed on Render's free web service tier, which
-spins down after 15 minutes of inactivity. The first request after idle time will be
-slow (30-60 second cold start) while the container restarts and re-downloads the
-214MB model checkpoint from Hugging Face. Subsequent requests are fast.
+The page sends the image to a FastAPI server on Render. The server runs a ResNet-50 model, stored on Hugging Face, and returns the chance, the cut-off and the label.
 
-## Running locally
+## Run it
 
 ```bash
 pip install -r requirements.txt
@@ -40,9 +22,9 @@ export MODEL_FILENAME="resnet50_pneumonia.pt"
 uvicorn app.main:app --reload
 ```
 
-Visit `http://localhost:8000`.
+Then open `http://localhost:8000`.
 
-## Running with Docker
+## Run it with Docker
 
 ```bash
 docker build -t pneumonia-app .
@@ -52,30 +34,15 @@ docker run -p 8080:8080 \
   pneumonia-app
 ```
 
-Visit `http://localhost:8080`.
+Then open `http://localhost:8080`.
 
-## Deploying to Render
+## Put it online with Render
 
-This app is deployed on [Render](https://render.com)'s free Docker web service tier.
+1. On Render, choose New, then Web Service, and connect this repo.
+2. Render finds the `Dockerfile`. Choose the Free plan.
+3. Add `MODEL_REPO_ID` and `MODEL_FILENAME` with the values above.
+4. Click Create Web Service. Render rebuilds after each push to `main`.
 
-1. Push this repo to GitHub.
-2. On Render: **New +** → **Web Service** → connect this repo.
-3. Render auto-detects the `Dockerfile`. Select the **Free** instance type.
-4. Add environment variables:
-   - `MODEL_REPO_ID` = `muby26/chest-xray-pneumonia-resnet50`
-   - `MODEL_FILENAME` = `resnet50_pneumonia.pt`
-5. Click **Create Web Service**. Render builds the Docker image and deploys automatically
-   on every push to `main`.
+## Limits
 
-The same Dockerfile also works unmodified on any other container platform that accepts
-a standard Docker image and passes a `$PORT` environment variable (e.g. Google Cloud
-Run, Fly.io), if a different host is preferred later.
-
-## Limitations
-
-This is a research prototype, not a validated clinical tool. See the
-[training repository](https://github.com/Mubydeji/pneumonia-classifier)
-for the full methodology, evaluation, and stated limitations, including
-the fact that the model was trained and tested on a single-institution
-dataset and its behavior on other imaging equipment or patient
-populations is untested.
+The model was trained and tested on X-rays from one hospital. It is untested on other machines or patients.
